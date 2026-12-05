@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P Desk Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday-business product site: precise, calm, money-safe
+   IDEA   the desk's own order card travelling through its checks, like a stamped payment slip
+   PICTURE one ink band with the live flow: order card -> receipt check -> bank SMS -> paid, drawn as app screens
+   COLOUR ice #dff1f7 ground, ink #06222e, hot pink #ff2e7e accent for the one thing that matters; night #06222e
+   TYPE   Space Grotesk 500/600 display + Inter text
+   LAYOUT title across the top, flow band full width beneath; phone: title, flow (scrolls sideways), buttons */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f3f8);--soft:light-dark(#3d5a66,#9fbfcc);--card:light-dark(#ffffff,#0b2f3d);--line:light-dark(#b9dbe6,#1b4656);--pink:#ff2e7e;--band:#06222e;--bandink:#e4f3f8;--ok:light-dark(#0a7d55,#4ee0a4);--warn:light-dark(#b4232f,#ff8a94)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);text-wrap:balance;max-width:17em}
+h2{font-size:clamp(28px,3.4vw,40px);text-wrap:balance}
+h3{font-size:20px;line-height:1.2}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:600 19px "Space Grotesk",sans-serif;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
+.links{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;opacity:.85}.links a:hover{opacity:1;text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer;background:transparent;color:var(--ink)}
+.btn.main{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.hero .lead{font-size:18px;color:var(--soft);max-width:40em;margin-top:16px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px 28px;margin-top:28px;font-size:15px;color:var(--soft)}
+.facts b{display:block;color:var(--ink);font:600 20px "Space Grotesk",sans-serif}
+/* flow band */
+.flow{background:var(--band);color:var(--bandink)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;position:relative}
+.screen{background:#0d3646;border:1px solid #1d5568;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:300px}
+.screen .tag{align-self:flex-start;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:#16475a}
+.screen .tag.hot{background:var(--pink);color:#fff}
+.screen .tag.ok{background:#0f5a3f;color:#b8f5d8}
+.amt{font:600 30px "Space Grotesk",sans-serif;white-space:nowrap}.amt small{font-size:15px;opacity:.7;margin-left:6px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid #1d5568;padding-top:7px}
+.kv span:first-child{opacity:.7}.kv span:last-child{text-align:right;overflow-wrap:anywhere}
+.chk{display:flex;gap:8px;font-size:14px;align-items:center}
+.chk b{width:20px;height:20px;border-radius:50%;background:#0f5a3f;color:#b8f5d8;display:grid;place-items:center;font-size:12px;flex:none}
+.sms{background:#e4f3f8;color:#06222e;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:14px}
+.stepname{font:600 17px "Space Grotesk",sans-serif;margin-top:14px}
+.stepnote{font-size:14px;opacity:.75;margin-top:4px}
+.arrow{position:absolute;top:150px;width:18px;height:18px;margin-left:-18px;color:var(--pink)}
+.flowhead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.flowhead p{max-width:34em;opacity:.8}
+/* features */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.feat p{color:var(--soft);margin-top:8px;font-size:15.5px}
+.feat svg{width:34px;height:34px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.list li{display:flex;gap:12px;align-items:flex-start}
+.list li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;border-radius:2px;background:var(--pink)}
+.ledger{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;font-size:14.5px}
+.ledger .row{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:12px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.ledger .row:first-of-type{border-top:0}
+.ledger .num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.seal{margin-top:14px;font-size:13.5px;color:var(--soft);overflow-wrap:anywhere}
+/* pricing */
+.ptop{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.toggle{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.toggle button{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.plan.pick{border:2px solid var(--pink);box-shadow:0 0 0 4px color-mix(in srgb,var(--pink) 18%,transparent)}
+.plan .price{font:600 clamp(32px,3.4vw,42px) "Space Grotesk",sans-serif;white-space:nowrap}
+.plan .price small{font:500 15px Inter,sans-serif;color:var(--soft);margin-left:4px}
+.plan .who{color:var(--soft);font-size:15px;min-height:3em}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px}
+.plan li{display:flex;gap:8px}.plan li::before{content:"✓";color:var(--ok);font-weight:700}
+.plan .setup{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.badge{align-self:flex-start;background:var(--pink);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.est{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:16px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.est label{display:grid;gap:6px;font-size:14.5px;font-weight:500}
+.est input{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.est output{font-size:15px}.est output b{font:600 22px "Space Grotesk",sans-serif;display:block}
+.scroll{overflow-x:auto;margin-top:24px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600}td.c,th.c{text-align:center}
+tbody tr:last-child td{border-bottom:0}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+/* faq + contact */
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font:600 18px "Space Grotesk",sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--soft);margin-top:10px;max-width:52em}
+.contact{background:var(--band);color:var(--bandink)}
+.contact form{display:grid;gap:12px;background:#0d3646;border:1px solid #1d5568;border-radius:20px;padding:22px}
+.contact label{display:grid;gap:6px;font-size:14.5px}
+.contact input,.contact select,.contact textarea{font:16px Inter,sans-serif;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid #1d5568;background:#06222e;color:#e4f3f8;width:100%}
+.contact .btn{border-color:var(--pink)}
+.msg{font-size:15px;min-height:1.5em}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:1000px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.est{grid-template-columns:repeat(3,minmax(0,1fr))}.est output{grid-column:1/-1}}
+@media (max-width:900px){.steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.steps>div{flex:0 0 min(78vw,300px);scroll-snap-align:start}.arrow{display:none}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.two,.grid3,.plans,.est{grid-template-columns:minmax(0,1fr)}.links{display:none}table{font-size:13px}th,td{padding:8px 6px}}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,46,126,.25)}}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff2e7e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h13l-3.5-3.5M19 15H6l3.5 3.5"/></svg></i>P2P Desk</a>
+  <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+  <a class="btn main" href="#contact">Book a demo</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+  <h1>Run your P2P merchant desk with no double payments and no fake receipts</h1>
+  <p class="lead">One app for your staff, supervisors and partners. Orders go to the right person on shift, every payment slip is checked against the order, crypto is released only when the money is really in your bank, and your books close themselves every night.</p>
+  <div class="cta"><a class="btn main" href="#contact">Book a demo</a><a class="btn" href="#pricing">See pricing</a></div>
+  <div class="facts">
+    <div><b>Read-only to start</b>Your exchange keys can't move funds</div>
+    <div><b>Exact checks</b>Amount, name, account and status on every slip</div>
+    <div><b>Phone alerts</b>No WhatsApp or Telegram fees</div>
+    <div><b>Bybit today</b>More exchanges on the roadmap</div>
+  </div>
+</div></header>
+
+<section class="band flow" id="how" aria-label="How an order flows"><div class="wrap">
+  <div class="flowhead"><h2>One buy order, start to finish</h2><p>What your employee sees on their phone, and what the desk checks before anything is marked paid.</p></div>
+  <div class="steps">
+    <div>
+      <div class="screen">
+        <span class="tag hot pulse">PAY NOW · 12:41</span>
+        <div class="amt">28,500<small>PKR</small></div>
+        <div class="kv"><span>To</span><span>Muhammad Ali Khan</span></div>
+        <div class="kv"><span>Bank</span><span>UBL · …6789</span></div>
+        <div class="kv"><span>Pay from</span><span>Meezan · desk account</span></div>
+        <div class="kv"><span>Assigned</span><span>Day shift · least busy</span></div>
+      </div>
+      <div class="stepname">1. Assigned on shift</div>
+      <div class="stepnote">Matched to staff who are online, on shift, with bank limits left today.</div>
+    </div>
+    <svg class="arrow" style="left:25%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    <div>
+      <div class="screen">
+        <span class="tag">RECEIPT CHECK</span>
+        <div class="chk"><b>✓</b>Amount 28,500.00 found exactly</div>
+        <div class="chk"><b>✓</b>Recipient name matches</div>
+        <div class="chk"><b>✓</b>Account PK36…6789 matches</div>
+        <div class="chk"><b>✓</b>Status final, not "pending"</div>
+        <div class="chk"><b>✓</b>Slip never used before</div>
+      </div>
+      <div class="stepname">2. Slip read and checked</div>
+      <div class="stepnote">Photo or PDF is read automatically. Any mismatch goes to a supervisor, never paid.</div>
+    </div>
+    <svg class="arrow" style="left:50%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    <div>
+      <div class="screen">
+        <span class="tag">BANK SMS</span>
+        <div class="sms">PKR 28,500.00 debited from A/C ****1234 to M ALI. Ref 576360</div>
+        <div class="kv"><span>Amount</span><span>matches</span></div>
+        <div class="kv"><span>Our account</span><span>matches</span></div>
+        <div class="kv"><span>Time</span><span>after assignment</span></div>
+      </div>
+      <div class="stepname">3. Confirmed by your bank</div>
+      <div class="stepnote">For slips that hide the account number, the bank's own SMS must confirm.</div>
+    </div>
+    <svg class="arrow" style="left:75%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    <div>
+      <div class="screen">
+        <span class="tag ok">PAID · WAITING RELEASE</span>
+        <div class="amt">100<small>USDT</small></div>
+        <div class="kv"><span>Marked paid</span><span>on the exchange</span></div>
+        <div class="kv"><span>Chat</span><span>slip sent to seller</span></div>
+        <div class="kv"><span>Books</span><span>bank −28,500 · escrow +28,500</span></div>
+        <div class="kv"><span>Reminder</span><span>if not released</span></div>
+      </div>
+      <div class="stepname">4. Paid and booked</div>
+      <div class="stepnote">Ledger entry, audit record and seller follow-ups happen on their own.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="features"><div class="wrap">
+  <h2>Everything a busy desk needs, in one place</h2>
+  <div class="grid3" id="featgrid"></div>
+</div></section>
+
+<section class="band" id="security" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Built so a mistake can't move your money</h2>
+    <ul class="list">
+      <li>Exchange keys are encrypted on the server and start read-only. Trading rights are switched on per account, only by you.</li>
+      <li>Withdrawal permission is never used or asked for.</li>
+      <li>Nothing is marked paid on a mismatch, and crypto is never released on a buyer's screenshot or chat message.</li>
+      <li>Every action is written to an audit log that can't be edited. Corrections are new entries.</li>
+      <li>Test mode with made-up orders, so your team practises before anything is live.</li>
+      <li>Revoke a lost phone or a person who left in one step. Their alerts stop too.</li>
+    </ul>
+  </div>
+  <div class="ledger" aria-label="Example of a daily close">
+    <h3 style="margin-bottom:10px">Daily close · example</h3>
+    <div class="row"><span>Bank</span><span>Meezan · desk account</span><span class="num">1,248,300 PKR</span></div>
+    <div class="row"><span>Exchange</span><span>Bybit · main account</span><span class="num">18,420.55 USDT</span></div>
+    <div class="row"><span>Escrow</span><span>Paid, waiting release</span><span class="num">57,000 PKR</span></div>
+    <div class="row"><span>Check</span><span>Real balance vs books</span><span class="num" style="color:var(--ok)">no difference</span></div>
+    <div class="row"><span>Alerts</span><span>Unexplained transfers</span><span class="num">0</span></div>
+    <p class="seal">Seal 9f4c2e81a7d03b56… proves this day's books were not changed later. Example figures.</p>
+  </div>
+</div></section>
+
+<section class="band" id="pricing" style="border-top:1px solid var(--line)"><div class="wrap">
+  <div class="ptop">
+    <div><h2>Simple monthly plans</h2><p class="lead" style="color:var(--soft);margin-top:10px">Priced by exchange accounts and staff, not by the size of your trades.</p></div>
+    <div class="toggle" role="group" aria-label="Billing period"><button id="bm" aria-pressed="true">Monthly</button><button id="by" aria-pressed="false">Yearly · 2 months free</button></div>
+  </div>
+  <div class="plans" id="plans"></div>
+  <div class="est" aria-label="Which plan fits">
+    <label for="eA">Exchange accounts<input id="eA" type="number" min="1" value="3" inputmode="numeric"></label>
+    <label for="eS">Staff on the desk<input id="eS" type="number" min="1" value="9" inputmode="numeric"></label>
+    <label for="eO">Orders per day<input id="eO" type="number" min="0" value="60" inputmode="numeric"></label>
+    <output id="eR" aria-live="polite"></output>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Included</th><th class="c">Starter</th><th class="c">Growth</th><th class="c">Pro</th><th class="c">Enterprise</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table></div>
+  <p class="note">Suggested launch prices in US dollars. Extra orders above a plan's monthly allowance: $10 per 500. Setup is a one-time fee.</p>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap two">
+  <h2>Questions merchants ask</h2>
+  <div id="faqs"></div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="wrap two">
+  <div>
+    <h2>See it on your own orders</h2>
+    <p style="margin-top:14px;opacity:.85;max-width:32em">We set up a test desk with your banks and staff, then run made-up orders through it with your team. Nothing touches your real accounts until you decide.</p>
+    <ul class="list" style="margin-top:22px">
+      <li>30-minute call to map your accounts, banks and shifts</li>
+      <li>Test desk ready within a week</li>
+      <li>Go live one exchange account at a time</li>
+    </ul>
+  </div>
+  <form id="demo" novalidate>
+    <label for="fN">Your name<input id="fN" name="n" autocomplete="name" required></label>
+    <label for="fC">Business or merchant name<input id="fC" name="c" autocomplete="organization"></label>
+    <label for="fW">WhatsApp or email<input id="fW" name="w" required></label>
+    <label for="fP">Plan you're considering<select id="fP" name="p"><option>Not sure yet</option><option>Starter</option><option>Growth</option><option>Pro</option><option>Enterprise</option></select></label>
+    <button class="btn main" type="submit">Request a demo</button>
+    <p class="msg" id="fM" role="status"></p>
+  </form>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 P2P Desk. Software for P2P merchants. We never hold customer funds or crypto.</span>
+  <span>Merchants are responsible for the licences their country requires.</span>
+</div></footer>
+
+<script>
+{
+const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const FEATS = [
+  ["Smart order routing", "New orders go to staff who are online, on the right shift, with daily bank limits left. Least busy first, same bank preferred.", '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h4a3 3 0 0 1 3 3v6"/>'],
+  ["Receipt reading", "Photos and PDFs are read automatically and checked for exact amount, recipient name, account and final status. Reused slips are caught.", '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'],
+  ["Bank SMS confirmation", "Staff phones forward bank debit and credit SMS. Payments are confirmed against what the bank says, not what the slip says.", '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 6h4M9 12h6M9 15h4"/>'],
+  ["Sell side, safely", "When you sell, staff confirm the money arrived in the bank app from the right name before release. Screenshots never count.", '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'],
+  ["Supervisor review", "Mismatches, missing SMS and deadlines land on the supervisor's screen with the slip, the reason and one-tap actions.", '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>'],
+  ["Phone alerts", "Push alerts straight to the desk app on Android and iPhone. No WhatsApp business fees, no VPN needed.", '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'],
+  ["Books and daily close", "Every payment is booked. Balances are checked against exchanges and banks, and each day closes with a tamper-proof seal.", '<path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16"/>'],
+  ["All accounts at a glance", "Supervisors and partners see every open order on every connected exchange account, live, in one list.", '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h6"/>'],
+  ["Staff logins", "Personal login links or own passwords, shift on and off with one tap, and one-step removal when someone leaves.", '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>']
+];
+document.getElementById("featgrid").innerHTML = FEATS.map(([t, d, p]) => `<div class="feat">${ico(p)}<h3>${t}</h3><p>${d}</p></div>`).join("");
+
+const PLANS = [
+  {id: "Starter", m: 149, who: "One exchange account and a small team.", acc: 1, staff: 5, orders: 1500, setup: "$250 setup",
+   items: ["1 exchange account", "Up to 5 staff", "1,500 orders a month", "Receipt reading and checks", "Phone alerts", "Email support"]},
+  {id: "Growth", m: 399, who: "Several accounts, day and night shifts.", acc: 5, staff: 20, orders: 6000, setup: "$500 setup",
+   items: ["Up to 5 exchange accounts", "Up to 20 staff", "6,000 orders a month", "Bank SMS confirmation", "Sell-side bank checks", "Books and daily close"], pick: true},
+  {id: "Pro", m: 899, who: "Large desks with partners and many banks.", acc: 15, staff: 60, orders: 20000, setup: "$1,000 setup",
+   items: ["Up to 15 exchange accounts", "Up to 60 staff", "20,000 orders a month", "Partner and supervisor views", "Priority WhatsApp support", "Monthly desk review"]},
+  {id: "Enterprise", m: 2000, from: true, who: "Your own server, region and custom banks.", acc: Infinity, staff: Infinity, orders: Infinity, setup: "Setup quoted",
+   items: ["Unlimited accounts and staff", "Dedicated server in your region", "Custom banks and exchanges", "Response-time guarantee", "Onboarding for your team", "Security review support"]}
+];
+const ROWS = [
+  ["Exchange accounts", "1", "5", "15", "Unlimited"],
+  ["Staff", "5", "20", "60", "Unlimited"],
+  ["Orders a month", "1,500", "6,000", "20,000", "Unlimited"],
+  ["Order routing by shift and limits", "✓", "✓", "✓", "✓"],
+  ["Receipt reading and exact checks", "✓", "✓", "✓", "✓"],
+  ["Phone alerts", "✓", "✓", "✓", "✓"],
+  ["Bank SMS confirmation", "–", "✓", "✓", "✓"],
+  ["Sell-side bank checks", "–", "✓", "✓", "✓"],
+  ["Books, balance checks, daily close", "–", "✓", "✓", "✓"],
+  ["Partner view and live order list", "–", "–", "✓", "✓"],
+  ["Dedicated server", "–", "–", "–", "✓"],
+  ["Support", "Email", "Email, 1 day", "WhatsApp, same day", "Guaranteed time"]
+];
+document.getElementById("cmp").innerHTML = ROWS.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(c => `<td class="c">${c}</td>`).join("")}</tr>`).join("");
+
+let yearly = false, best = "Growth";
+const money = n => "$" + n.toLocaleString("en-US");
+function renderPlans() {
+  document.getElementById("plans").innerHTML = PLANS.map(p => {
+    const price = yearly ? Math.round(p.m * 10 / 12) : p.m;
+    return `<div class="plan ${p.id === best ? "pick" : ""}">
+      ${p.id === best ? `<span class="badge">Fits your desk</span>` : ""}
+      <h3>${p.id}</h3>
+      <div class="price">${p.from ? "from " : ""}${money(price)}<small>/ month</small></div>
+      <p class="who">${p.who}${yearly ? ` Billed ${money(p.m * 10)} a year.` : ""}</p>
+      <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+      <a class="btn ${p.id === best ? "main" : ""}" href="#contact" data-plan="${p.id}">Choose ${p.id}</a>
+      <p class="setup">${p.setup}</p></div>`;
+  }).join("");
+  document.querySelectorAll("[data-plan]").forEach(a => a.addEventListener("click", () => { document.getElementById("fP").value = a.dataset.plan; }));
+}
+function estimate() {
+  const n = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+  const acc = Math.max(1, n("eA")), staff = Math.max(1, n("eS")), monthly = Math.round(n("eO") * 30);
+  const plan = PLANS.find(p => acc <= p.acc && staff <= p.staff && monthly <= p.orders) || PLANS[3];
+  best = plan.id;
+  const price = yearly ? Math.round(plan.m * 10 / 12) : plan.m;
+  document.getElementById("eR").innerHTML = `<b>${plan.id} · ${plan.from ? "from " : ""}${money(price)} a month</b>about ${monthly.toLocaleString("en-US")} orders a month, ${acc} account${acc > 1 ? "s" : ""}, ${staff} staff`;
+  renderPlans();
+}
+["eA", "eS", "eO"].forEach(id => document.getElementById(id).addEventListener("input", estimate));
+const setBill = y => { yearly = y; document.getElementById("bm").setAttribute("aria-pressed", String(!y)); document.getElementById("by").setAttribute("aria-pressed", String(y)); estimate(); };
+document.getElementById("bm").addEventListener("click", () => setBill(false));
+document.getElementById("by").addEventListener("click", () => setBill(true));
+estimate();
+
+const FAQ = [
+  ["Do you hold our money or crypto?", "No. The desk is software. Your crypto stays in your exchange accounts and your money stays in your banks. The desk reads orders and, only if you allow it, marks orders paid or releases crypto on your behalf."],
+  ["Can the desk withdraw from our exchange accounts?", "No. Keys are added read-only, and withdrawal permission is never used. Trading rights are switched on per account by you, and you can switch them off at any time."],
+  ["Which exchanges and banks work?", "Bybit is supported today, with more exchanges on the roadmap. Receipts from any bank can be read; bank SMS confirmation is set up for each bank from a sample message."],
+  ["What happens when a slip doesn't match?", "It is never marked paid. The order goes to a supervisor with the slip and the exact reason, such as a different amount or name, and an alert on their phone."],
+  ["Do staff need special phones?", "No. The desk is a web app that installs on any Android phone or iPhone. Bank SMS forwarding is easiest on Android."],
+  ["Can we try it first?", "Yes. Every desk starts in test mode with made-up orders, so your team can practise the full flow before any real order is handled."]
+];
+document.getElementById("faqs").innerHTML = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
+
+document.getElementById("demo").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, m = document.getElementById("fM");
+  if (!f.n.value.trim() || !f.w.value.trim()) { m.textContent = "Please add your name and a WhatsApp number or email."; return; }
+  m.textContent = "This preview can't send messages yet. Connect the form to your email or WhatsApp before publishing.";
+});
+}
+</script>
+</body>
+</html>
