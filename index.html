@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P Desk · The operating system for P2P merchant desks</title>
+<meta name="description" content="One app for your staff, supervisors and partners: orders routed by shift, every receipt checked, books that close themselves every night.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE   calm, exact, money-safe. Short sentences.
+   IDEA    the page is quiet paper; the product is the only thing that glows.
+   COLOUR  paper #fbfbf9, ink #15161a, the app's own night (#070b16) for product bands, teal→sky gradient
+           (#2dd4bf→#38bdf8) as the single accent, rose #fb7185 only for "needs attention".
+   TYPE    Inter 400–700, tight display tracking; Instrument Serif italic for one accent word per heading.
+   SCREENS every app screen is drawn in HTML with made-up figures; no real balances or names. */
+:root{
+  --paper:#fbfbf9;--paper2:#f3f3ef;--ink:#15161a;--ink2:#3b3d45;--mute:#6c6f7a;--line:#e7e6e1;--line2:#d9d8d2;
+  --night:#070b16;--night2:#0b1222;--card:#111a2e;--card2:#16213a;--nline:rgba(148,163,184,.14);--nline2:rgba(148,163,184,.24);
+  --text:#e8edf7;--muted:#8b97ad;--brand:#2dd4bf;--brand2:#38bdf8;--brandInk:#03231f;
+  --ok:#34d399;--okBg:rgba(52,211,153,.12);--bad:#fb7185;--badBg:rgba(251,113,133,.12);--warn:#fbbf24;--warnBg:rgba(251,191,36,.12);
+  --sell:#a78bfa;--sellBg:rgba(167,139,250,.13);--info:#60a5fa;--infoBg:rgba(96,165,250,.12);
+  --grad:linear-gradient(135deg,var(--brand),var(--brand2));
+  --r:14px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(40px,6.4vw,76px)}
+h2{font-size:clamp(30px,4vw,50px)}
+h3{font-size:19px;letter-spacing:-.015em;line-height:1.25}
+em.s{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,20px)}
+section{padding:clamp(72px,10vw,128px) 0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.02em}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--grad)}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);max-width:36em;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer;border:1px solid var(--line2);background:#fff;color:var(--ink);transition:transform .12s ease,box-shadow .2s ease,background .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px -10px rgba(21,22,26,.35)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.glow{background:var(--grad);border:0;color:var(--brandInk);box-shadow:0 10px 30px -12px rgba(45,212,191,.8)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+nav.top.scrolled{border-bottom-color:var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.02em;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 16px -6px rgba(45,212,191,.7)}
+.links{display:flex;gap:26px;font-size:14.5px;color:var(--ink2)}
+.links a{text-decoration:none}.links a:hover{color:var(--ink)}
+nav.top .btn{margin-left:auto;min-height:38px;padding:0 16px;font-size:14px}
+
+/* hero */
+.hero{padding:clamp(64px,9vw,120px) 0 0;text-align:center;position:relative}
+.hero::before{content:"";position:absolute;inset:-10% 0 auto;height:620px;pointer-events:none;
+  background:radial-gradient(600px 260px at 50% 10%,rgba(56,189,248,.14),transparent 70%),radial-gradient(500px 240px at 30% 30%,rgba(45,212,191,.12),transparent 70%)}
+.hero .wrap{position:relative}
+.hero h1{max-width:13.5em;margin:18px auto 0}
+.hero .lead{margin:22px auto 0}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.trust{margin-top:22px;font-size:13.5px;color:var(--mute)}
+.stage{position:relative;margin:clamp(48px,7vw,80px) auto 0;max-width:1120px;padding:0 max(3vw,12px)}
+.stage::before{content:"";position:absolute;left:8%;right:8%;top:10%;bottom:-6%;background:var(--grad);filter:blur(80px);opacity:.28;border-radius:50%}
+
+/* app window */
+.win{position:relative;background:var(--night);border-radius:18px;border:1px solid rgba(255,255,255,.08);box-shadow:0 40px 100px -30px rgba(7,11,22,.6),0 0 0 1px rgba(7,11,22,.06);overflow:hidden;text-align:left}
+.win .bar{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-bottom:1px solid var(--nline);background:#0a0f1d}
+.win .bar b{width:11px;height:11px;border-radius:50%;background:#2a3246}
+.win .bar span{margin:0 auto;font-size:12px;color:var(--muted);padding:3px 14px;border-radius:7px;background:#111a2e}
+.appbody{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:520px;
+  background:radial-gradient(800px 420px at 110% -10%,rgba(45,212,191,.10),transparent 60%),radial-gradient(700px 380px at -10% 10%,rgba(56,189,248,.07),transparent 60%),var(--night)}
+.side{border-right:1px solid var(--nline);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.side .me{display:flex;align-items:center;gap:10px;padding:4px 6px 16px}
+.side .me i{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;flex:none}
+.side .me b{display:block;color:var(--text);font-size:14px;font-weight:700;line-height:1.2}
+.side .me small{color:var(--muted);font-size:11.5px}
+.side button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 13.5px Inter,sans-serif;cursor:pointer;text-align:left}
+.side button svg{width:18px;height:18px;flex:none}
+.side button:hover{color:var(--text)}
+.side button.on{background:rgba(45,212,191,.12);color:var(--brand)}
+.main{padding:20px 22px 26px;color:var(--text);font-size:13.5px;line-height:1.45;min-height:520px}
+.view{display:none;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* app components (same look as the desk app) */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--nline);border-radius:var(--r);padding:12px 14px}
+.stat b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.stat small{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat.g b{color:var(--ok)}
+.sec{display:flex;align-items:center;gap:8px;margin:18px 0 9px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sec .n{background:var(--card2);color:var(--text);border:1px solid var(--nline2);font-size:10.5px;padding:1px 8px;border-radius:99px;letter-spacing:0}
+.sec .n.hot{background:var(--badBg);color:var(--bad);border-color:transparent}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--nline);border-radius:var(--r);padding:13px 14px;display:flex;flex-direction:column;gap:3px;transition:border-color .2s,transform .2s}
+.tile:hover{border-color:var(--nline2);transform:translateY(-1px)}
+.tile svg{width:19px;height:19px;color:var(--brand);margin-bottom:6px}
+.tile .tt{font-size:13.5px;font-weight:700}
+.tile .ts{font-size:11.5px;color:var(--muted)}
+.tile .tn{position:absolute;top:11px;right:11px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid var(--nline2);background:var(--card2)}
+.tile.hot{border-color:rgba(251,113,133,.45)}
+.tile.hot svg,.tile.hot .tn{color:var(--bad)}
+.tile.hot .tn{background:var(--badBg);border-color:transparent}
+.card{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--nline);border-radius:var(--r);padding:13px 15px;overflow:hidden}
+.card.accent::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand)}
+.card.sellc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sell)}
+.row{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--nline);align-items:baseline}
+.row:first-of-type{border-top:0}
+.row .l{color:var(--muted);width:118px;flex:none;font-size:12.5px}
+.row .v{font-weight:600;overflow-wrap:anywhere}
+.row .v.bad{color:var(--bad)}.row .v.ok{color:var(--ok)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--muted);border:1px solid var(--nline2);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--okBg);color:var(--ok);border-color:transparent}
+.pill.new{background:rgba(45,212,191,.12);color:var(--brand);border-color:transparent}
+.pill.sell{background:var(--sellBg);color:var(--sell);border-color:transparent}
+.pill.warn{background:var(--warnBg);color:var(--warn);border-color:transparent}
+.pill.bad{background:var(--badBg);color:var(--bad);border-color:transparent}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.head .id{color:var(--muted);font-size:12px;font-weight:600}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ttl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.ttl b{font-size:14px}.ttl small{color:var(--muted);font-size:11.5px}
+.big{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.mini{color:var(--muted);font-size:11.5px}
+.gbtn{display:block;text-align:center;margin-top:12px;padding:11px;border-radius:12px;background:var(--grad);color:var(--brandInk);font-weight:800;font-size:13px}
+.obtn{display:block;text-align:center;margin-top:8px;padding:9px;border-radius:12px;border:1px solid var(--nline2);background:var(--card2);font-weight:600;font-size:12.5px}
+.obtn.bad{color:var(--bad);border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.06)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:92px;margin-top:10px}
+.bars i{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--brand),rgba(56,189,248,.35))}
+.bars i.n{background:linear-gradient(180deg,rgba(251,113,133,.9),rgba(251,113,133,.3))}
+
+/* phone */
+.phone{position:absolute;right:-1%;bottom:-8%;width:min(290px,30%);background:var(--night);border-radius:38px;padding:10px;border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 50px 90px -30px rgba(7,11,22,.75),0 0 0 8px #1b2233,0 0 0 9px rgba(255,255,255,.06)}
+.phone .scr{border-radius:30px;overflow:hidden;background:radial-gradient(400px 300px at 100% 0,rgba(45,212,191,.12),transparent 60%),var(--night);padding:34px 12px 14px;color:var(--text);font-size:12.5px;line-height:1.45;position:relative}
+.phone .scr::before{content:"";position:absolute;top:10px;left:50%;width:84px;height:22px;margin-left:-42px;border-radius:99px;background:#000}
+.phone .hdr{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.phone .hdr i{width:26px;height:26px;border-radius:8px;background:var(--grad);display:grid;place-items:center}
+.phone .hdr b{font-size:13px;display:block;line-height:1.1}.phone .hdr small{color:var(--muted);font-size:10.5px}
+.phone .on{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ok);background:var(--okBg);padding:4px 9px;border-radius:99px}
+.amt{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 4px}
+.amt small{font-size:13px;color:var(--muted);font-weight:700;margin-left:5px;letter-spacing:0}
+.timer{font-size:11px;font-weight:700;color:var(--warn);font-variant-numeric:tabular-nums}
+
+/* logos strip */
+.strip{padding:56px 0 0;text-align:center}
+.strip p{font-size:13px;color:var(--mute);font-weight:500}
+.marks{display:flex;justify-content:center;gap:clamp(28px,6vw,72px);flex-wrap:wrap;margin-top:18px;font-weight:700;font-size:clamp(18px,2vw,22px);letter-spacing:-.02em;color:#9a9ca4}
+
+/* sections */
+.center{text-align:center}.center .lead{margin-left:auto;margin-right:auto}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:56px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.feat{background:var(--paper);padding:30px 28px;transition:background .2s}
+.feat:hover{background:#fff}
+.feat svg{width:22px;height:22px;color:var(--ink);margin-bottom:18px}
+.feat p{color:var(--mute);margin-top:8px;font-size:15px;line-height:1.55}
+
+/* dark band */
+.dark{background:var(--night);color:var(--text);position:relative;overflow:hidden}
+.dark::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(700px 380px at 85% 0,rgba(45,212,191,.13),transparent 60%),radial-gradient(600px 340px at 0 100%,rgba(56,189,248,.10),transparent 60%)}
+.dark .wrap{position:relative}
+.dark .eyebrow,.dark .lead{color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:56px;counter-reset:s}
+.step .card{min-height:250px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;padding:15px}
+.step h3{margin-top:18px;font-size:16px;color:var(--text)}
+.step h3::before{counter-increment:s;content:"0" counter(s);display:block;font-size:12px;color:var(--brand);font-weight:700;letter-spacing:.06em;margin-bottom:6px}
+.step p{color:var(--muted);font-size:14px;margin-top:6px}
+.chk{display:flex;gap:8px;align-items:center}
+.chk b{width:18px;height:18px;border-radius:50%;background:var(--okBg);color:var(--ok);display:grid;place-items:center;font-size:10px;flex:none}
+.sms{background:#e8edf7;color:#0b1222;border-radius:14px 14px 14px 4px;padding:9px 11px;font-size:12px;margin:4px 0}
+
+/* split */
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(36px,6vw,88px);align-items:center}
+.list{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px}
+.list li{display:flex;gap:14px;align-items:flex-start;color:var(--ink2)}
+.list li svg{flex:none;width:20px;height:20px;margin-top:3px;color:var(--brand)}
+.dark .list li{color:#c9d2e3}
+.panel{background:var(--night);border-radius:20px;padding:20px;color:var(--text);font-size:13px;box-shadow:0 30px 80px -30px rgba(7,11,22,.5)}
+
+/* pricing */
+.toggle{display:inline-flex;padding:4px;border-radius:12px;background:var(--paper2);border:1px solid var(--line);margin-top:28px}
+.toggle button{min-height:38px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer}
+.toggle button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:40px;text-align:left}
+.plan{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px;display:flex;flex-direction:column;gap:14px;position:relative}
+.plan.pick{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:1.5px solid transparent;box-shadow:0 24px 60px -30px rgba(45,212,191,.55)}
+.plan .price{font-size:clamp(34px,3.4vw,42px);font-weight:600;letter-spacing:-.04em;white-space:nowrap;line-height:1}
+.plan .price small{font-size:14px;color:var(--mute);font-weight:500;letter-spacing:0;margin-left:4px}
+.plan .who{color:var(--mute);font-size:14.5px;min-height:3em}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:14.5px;color:var(--ink2)}
+.plan li{display:flex;gap:9px}.plan li::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;background:var(--okBg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/10px no-repeat}
+.plan .setup{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+.plan .btn{width:100%}
+.badge{position:absolute;top:-11px;left:22px;background:var(--ink);color:#fff;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px}
+.est{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:16px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;text-align:left}
+.est label{display:grid;gap:6px;font-size:13.5px;font-weight:500;color:var(--ink2)}
+.est input{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--paper);color:var(--ink);width:100%}
+.est output{font-size:14px;color:var(--mute)}.est output b{display:block;font-size:19px;color:var(--ink);font-weight:600;letter-spacing:-.02em}
+.scroll{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:20px;background:#fff;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:13px 16px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:13.5px;color:var(--mute)}td.c,th.c{text-align:center}
+td.c{color:var(--ink2)}
+tbody tr:last-child td{border-bottom:0}
+.note{font-size:13.5px;color:var(--mute);margin-top:16px}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,80px)}
+details{border-bottom:1px solid var(--line);padding:20px 0}
+details:first-child{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:17px;letter-spacing:-.015em;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:12px;height:12px;margin-top:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg);margin-top:11px}
+details p{color:var(--mute);margin-top:10px;max-width:50em}
+
+/* contact */
+.contact form{display:grid;gap:14px;background:rgba(255,255,255,.04);border:1px solid var(--nline2);border-radius:20px;padding:26px;backdrop-filter:blur(6px)}
+.contact label{display:grid;gap:6px;font-size:13.5px;color:var(--muted);font-weight:500}
+.contact input,.contact select{font:16px Inter,sans-serif;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--nline2);background:var(--night2);color:var(--text);width:100%}
+.contact button{width:100%}
+.msg{font-size:14px;min-height:1.5em;color:var(--muted)}
+footer{padding:36px 0;font-size:13.5px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+
+/* reveal */
+@media (prefers-reduced-motion:no-preference){
+  .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .rv.in{opacity:1;transform:none}
+  .pulse{animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(251,191,36,.18)}}
+}
+
+@media (max-width:1040px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.est{grid-template-columns:repeat(3,minmax(0,1fr))}.est output{grid-column:1/-1}.phone{display:none}}
+@media (max-width:900px){
+  .links{display:none}
+  .appbody{grid-template-columns:minmax(0,1fr)}
+  .side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--nline);padding:10px;gap:4px}
+  .side .me{display:none}.side button{flex:none;width:auto}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-left:calc(-1 * max(5vw,20px));margin-right:calc(-1 * max(5vw,20px));padding-left:max(5vw,20px);padding-right:max(5vw,20px)}
+  .steps>.step{flex:0 0 min(78vw,290px);scroll-snap-align:start}
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split,.faq{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  .grid3,.plans,.est,.two-col{grid-template-columns:minmax(0,1fr)}
+  .main{padding:14px 12px 18px}
+  .row .l{width:96px}
+  table{font-size:13px}th,td{padding:10px 8px}
+  nav.top .btn{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" id="nav"><div class="wrap">
+  <a class="logo" href="#top" aria-label="P2P Desk home"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#03231f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h13l-3.5-3.5M19 15H6l3.5 3.5"/></svg></i>P2P Desk</a>
+  <div class="links"><a href="#product">Product</a><a href="#how">How it works</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+  <a class="btn dark" href="#contact">Book a demo</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <span class="eyebrow"><i></i>For P2P merchant desks on Binance, Bybit, OKX and Bitget</span>
+  <h1>Your whole P2P desk, <em class="s">calm</em> and in one place</h1>
+  <p class="lead">Orders go to the right person on shift. Every payment slip is checked against the order. Crypto is never released on a screenshot. And the books close themselves every night.</p>
+  <div class="cta"><a class="btn glow" href="#contact">Book a demo</a><a class="btn" href="#product">Take the tour</a></div>
+  <p class="trust">Read-only exchange keys · Test mode first · Works on any phone</p>
+</div>
+
+<div class="stage rv" id="product">
+  <div class="win" role="region" aria-label="The P2P Desk app, sample screens with made-up figures">
+    <div class="bar"><b></b><b></b><b></b><span>desk.yourcompany.com</span></div>
+    <div class="appbody">
+      <div class="side" role="tablist" aria-label="App screens">
+        <div class="me"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#03231f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h13l-3.5-3.5M19 15H6l3.5 3.5"/></svg></i><div><b>P2P Desk</b><small>Partner</small></div></div>
+        <button role="tab" class="on" data-v="desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Desk</button>
+        <button role="tab" data-v="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Ads</button>
+        <button role="tab" data-v="shift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Shift</button>
+        <button role="tab" data-v="deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Cash deal</button>
+        <button role="tab" data-v="profit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/></svg>Profit</button>
+        <button role="tab" data-v="books"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Books</button>
+      </div>
+
+      <div class="main">
+        <!-- DESK -->
+        <div class="view on" data-view="desk">
+          <div class="stats">
+            <div class="stat g"><b>9</b><small>Online</small></div>
+            <div class="stat"><b>4</b><small>Orders</small></div>
+            <div class="stat"><b>1</b><small>Needs you</small></div>
+            <div class="stat"><b>0</b><small>Alerts</small></div>
+          </div>
+          <div class="sec">Needs you <span class="n hot">1</span></div>
+          <div class="card sellc">
+            <div class="head"><span class="pill sell">Check bank · we sell</span><span class="id">#20931</span></div>
+            <div class="row"><span class="l">Should arrive</span><span class="v">2,450.00 AED</span></div>
+            <div class="row"><span class="l">From</span><span class="v">Omar K. Haddad</span></div>
+            <div class="row"><span class="l">Into</span><span class="v">Desk bank · AED 1</span></div>
+          </div>
+          <div class="sec">Folders</div>
+          <div class="tiles">
+            <div class="tile"><span class="tn">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M16 7H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H8"/></svg><span class="tt">Sell orders</span><span class="ts">Buyer pays, we release</span></div>
+            <div class="tile"><span class="tn">10</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8"/></svg><span class="tt">On Bybit now</span><span class="ts">Watch only</span></div>
+            <div class="tile hot"><span class="tn">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8"/></svg><span class="tt">On Binance / Bitget</span><span class="ts">Paid over 15 min</span></div>
+            <div class="tile"><span class="tn">0</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span class="tt">All alerts</span><span class="ts">Warnings and info</span></div>
+            <div class="tile"><span class="tn">9/9</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.4-5 6-5s5.2 1.6 6 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c1.6.6 2.7 2.2 3 5"/></svg><span class="tt">Staff</span><span class="ts">Who is online</span></div>
+          </div>
+        </div>
+
+        <!-- ADS -->
+        <div class="view" data-view="ads">
+          <div class="stats">
+            <div class="stat g"><b>88</b><small>Online</small></div>
+            <div class="stat"><b>232</b><small>Offline</small></div>
+            <div class="stat"><b>12</b><small>Accounts read</small></div>
+            <div class="stat"><b>2m</b><small>Refresh</small></div>
+          </div>
+          <div class="sec">Our ads</div>
+          <div class="two-col">
+            <div class="card accent"><div class="head"><span class="pill ok">Online · we buy</span><span class="id">Bybit</span></div>
+              <div class="row"><span class="l">Pair</span><span class="v">USDT / AED</span></div>
+              <div class="row"><span class="l">Price</span><span class="v">3.672</span></div>
+              <div class="row"><span class="l">Limits</span><span class="v">500 – 25,000 AED</span></div></div>
+            <div class="card sellc"><div class="head"><span class="pill sell">Online · we sell</span><span class="id">Binance</span></div>
+              <div class="row"><span class="l">Pair</span><span class="v">USDT / PKR</span></div>
+              <div class="row"><span class="l">Price</span><span class="v">283.40</span></div>
+              <div class="row"><span class="l">Limits</span><span class="v">20,000 – 900,000 PKR</span></div></div>
+          </div>
+          <div class="sec">Folders</div>
+          <div class="tiles">
+            <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="tt">Orders per shift</span><span class="ts">Day / night, per account</span></div>
+            <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="tt">Last trades</span><span class="ts">Completed orders</span></div>
+            <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/></svg><span class="tt">Average price</span><span class="ts">We buy at / we sell at</span></div>
+          </div>
+        </div>
+
+        <!-- SHIFT -->
+        <div class="view" data-view="shift">
+          <div class="sec">Night shift report · 21:00</div>
+          <div class="card">
+            <div class="ttl"><b>AED</b><small>available to use</small></div>
+            <div class="row"><span class="l">Desk bank · AED 1</span><span class="v">48,210.00</span></div>
+            <div class="row"><span class="l">Desk bank · AED 2</span><span class="v">31,905.50</span></div>
+            <div class="row"><span class="l">Cash · Dubai</span><span class="v">12,000.00</span></div>
+            <div class="row"><span class="l">On hold</span><span class="v bad">−2,500.00</span></div>
+            <div class="row"><span class="l">Available</span><span class="v ok">89,615.50 AED</span></div>
+          </div>
+          <div class="sec">Folders</div>
+          <div class="tiles">
+            <div class="tile"><span class="tn">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="tt">Closing count</span><span class="ts">Counted, all match</span></div>
+            <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="tt">Money on hold</span><span class="ts">Bank holds and releases</span></div>
+            <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.4-5 6-5s5.2 1.6 6 5"/></svg><span class="tt">Opening balances</span><span class="ts">Once, at go-live</span></div>
+          </div>
+        </div>
+
+        <!-- CASH DEAL -->
+        <div class="view" data-view="deals">
+          <div class="sec">All deals <span class="n">24</span></div>
+          <div class="card accent">
+            <div class="head"><span class="pill ok">Matched</span><span class="id">#24</span></div>
+            <div class="row"><span class="l">Deal</span><span class="v">Buy · Client R.</span></div>
+            <div class="row"><span class="l">Crypto</span><span class="v">1,250 USDT · TRON</span></div>
+            <div class="row"><span class="l">Money</span><span class="v">4,590 AED · paid from desk bank</span></div>
+            <div class="row"><span class="l">Matched to</span><span class="v">the on-chain deposit, automatically</span></div>
+          </div>
+          <div class="card" style="margin-top:10px">
+            <div class="head"><span class="pill new">Open</span><span class="id">#25</span></div>
+            <div class="row"><span class="l">Deal</span><span class="v">Sell · Client M.</span></div>
+            <div class="row"><span class="l">Waiting for</span><span class="v">800 USDT to leave our wallet</span></div>
+          </div>
+          <div class="sec">Folders</div>
+          <div class="tiles">
+            <div class="tile"><span class="tn">5</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.4-5 6-5s5.2 1.6 6 5M16 4.5a3.5 3.5 0 0 1 0 7"/></svg><span class="tt">Trader balances</span><span class="ts">3 owe us · 2 we owe</span></div>
+            <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><span class="tt">Balance payment</span><span class="ts">A trader paid us / we paid</span></div>
+            <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="tt">Log an order by hand</span><span class="ts">Orders done by hand</span></div>
+          </div>
+        </div>
+
+        <!-- PROFIT -->
+        <div class="view" data-view="profit">
+          <div class="two-col">
+            <div class="card">
+              <div class="ttl"><b>Net profit</b><small>this month</small></div>
+              <div class="big">4,812.40 USDT</div>
+              <div class="row"><span class="l">From trades</span><span class="v">5,236.90</span></div>
+              <div class="row"><span class="l">Fees</span><span class="v bad">−312.50</span></div>
+              <div class="row"><span class="l">Expenses</span><span class="v bad">−112.00</span></div>
+            </div>
+            <div class="card">
+              <div class="ttl"><b>Daily profit</b><small>last 12 days</small></div>
+              <div class="bars" aria-hidden="true"><i style="height:42%"></i><i style="height:58%"></i><i style="height:36%"></i><i style="height:71%"></i><i class="n" style="height:14%"></i><i style="height:64%"></i><i style="height:52%"></i><i style="height:80%"></i><i style="height:61%"></i><i style="height:92%"></i><i style="height:70%"></i><i style="height:76%"></i></div>
+            </div>
+          </div>
+          <div class="sec">Partners</div>
+          <div class="two-col">
+            <div class="card"><div class="head"><b>Partner A</b><span class="pill">70%</span></div>
+              <div class="row"><span class="l">Share</span><span class="v">3,368.68 USDT</span></div>
+              <div class="row"><span class="l">Taken</span><span class="v">1,000.00</span></div></div>
+            <div class="card"><div class="head"><b>Partner B</b><span class="pill">30%</span></div>
+              <div class="row"><span class="l">Share</span><span class="v">1,443.72 USDT</span></div>
+              <div class="row"><span class="l">Taken</span><span class="v">0</span></div></div>
+          </div>
+        </div>
+
+        <!-- BOOKS -->
+        <div class="view" data-view="books">
+          <div class="two-col">
+            <div class="card">
+              <div class="ttl"><b>Crypto on all exchanges + wallets</b><small>real · 14 read</small></div>
+              <div class="big">186,420.55 USDT</div>
+              <div class="mini" style="margin-top:4px">Read from the exchanges every few minutes</div>
+            </div>
+            <div class="card">
+              <div class="ttl"><b>Money in all banks + cash</b><small>35 accounts</small></div>
+              <div class="row"><span class="l">AED</span><span class="v">412,930.00</span></div>
+              <div class="row"><span class="l">PKR</span><span class="v">18,240,500.00</span></div>
+              <div class="row"><span class="l">ZAR</span><span class="v">96,115.40</span></div>
+            </div>
+          </div>
+          <div class="sec">Folders</div>
+          <div class="tiles">
+            <div class="tile hot"><span class="tn">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5h.01"/></svg><span class="tt">Unexplained transfers</span><span class="ts">1 out · 1 in · tap to explain</span></div>
+            <div class="tile"><span class="tn">19</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg><span class="tt">Transfers out</span><span class="ts">Last 48 hours</span></div>
+            <div class="tile"><span class="tn">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span class="tt">Open cash deals</span><span class="ts">Waiting for their transfer</span></div>
+            <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6"/></svg><span class="tt">Enter a real count</span><span class="ts">Bank / cash / exchange</span></div>
+            <div class="tile"><span class="tn">30</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="tt">Daily closes</span><span class="ts">Sealed end-of-day</span></div>
+            <div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="tt">Accounting detail</span><span class="ts">Suspense, FX position</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone" aria-label="Staff phone, sample order">
+    <div class="scr">
+      <div class="hdr"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#03231f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h13l-3.5-3.5M19 15H6l3.5 3.5"/></svg></i><div><b>P2P Desk</b><small>Day shift</small></div><span class="on">Online</span></div>
+      <div class="card accent">
+        <div class="head"><span class="pill new">Pay now</span><span class="timer">12:41</span></div>
+        <div class="mini" style="text-transform:uppercase;letter-spacing:.07em;font-weight:600">Pay exactly</div>
+        <div class="amt">28,500<small>PKR</small></div>
+        <div class="row"><span class="l" style="width:64px">Name</span><span class="v">Ali Raza</span></div>
+        <div class="row"><span class="l" style="width:64px">Bank</span><span class="v">UBL · …6789</span></div>
+        <div class="row"><span class="l" style="width:64px">From</span><span class="v">Desk bank PKR 2</span></div>
+        <span class="gbtn">Upload bank receipt</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="strip wrap"><p>Reads your accounts on</p>
+  <div class="marks" aria-label="Supported exchanges"><span>Binance</span><span>Bybit</span><span>OKX</span><span>Bitget</span></div>
+</div>
+</header>
+
+<section id="features"><div class="wrap center">
+  <span class="eyebrow rv"><i></i>Everything in one app</span>
+  <h2 class="rv" style="margin-top:14px">Built for the way a desk <em class="s">really</em> works</h2>
+  <p class="lead rv">Staff, supervisors and partners each see what they need, and nothing they shouldn't. Every screen is folders, not clutter: what needs you is on top and turns red.</p>
+  <div class="grid3 rv" id="featgrid" style="text-align:left"></div>
+</div></section>
+
+<section class="dark" id="how"><div class="wrap">
+  <span class="eyebrow rv"><i></i>How an order flows</span>
+  <h2 class="rv" style="margin-top:14px;max-width:16em">One buy order, <em class="s">start to finish</em></h2>
+  <p class="lead rv">What your employee sees on their phone, and what the desk checks before anything is marked paid.</p>
+  <div class="steps">
+    <div class="step rv">
+      <div class="card accent">
+        <div class="head"><span class="pill new pulse">Pay now</span><span class="timer">12:41</span></div>
+        <div class="amt" style="font-size:26px">28,500<small>PKR</small></div>
+        <div class="row"><span class="l" style="width:70px">To</span><span class="v">Ali Raza</span></div>
+        <div class="row"><span class="l" style="width:70px">Bank</span><span class="v">UBL · …6789</span></div>
+        <div class="row"><span class="l" style="width:70px">Assigned</span><span class="v">Day shift</span></div>
+      </div>
+      <h3>Assigned on shift</h3>
+      <p>Goes to staff who are online, on the right shift, with bank limits left today.</p>
+    </div>
+    <div class="step rv">
+      <div class="card">
+        <div class="head"><span class="pill">Receipt check</span></div>
+        <div class="chk"><b>✓</b>Amount 28,500.00 exactly</div>
+        <div class="chk"><b>✓</b>Recipient name matches</div>
+        <div class="chk"><b>✓</b>Account …6789 matches</div>
+        <div class="chk"><b>✓</b>Status final, not pending</div>
+        <div class="chk"><b>✓</b>Slip never used before</div>
+      </div>
+      <h3>Slip read and checked</h3>
+      <p>Photo or PDF is read automatically. Any mismatch goes to a supervisor, never paid.</p>
+    </div>
+    <div class="step rv">
+      <div class="card">
+        <div class="head"><span class="pill">Bank SMS</span></div>
+        <div class="sms">PKR 28,500.00 debited from A/C ****1234 to ALI RAZA. Ref 576360</div>
+        <div class="row"><span class="l" style="width:90px">Amount</span><span class="v ok">matches</span></div>
+        <div class="row"><span class="l" style="width:90px">Our account</span><span class="v ok">matches</span></div>
+      </div>
+      <h3>Confirmed by the bank</h3>
+      <p>When a slip hides the account number, the bank's own SMS must confirm it.</p>
+    </div>
+    <div class="step rv">
+      <div class="card">
+        <div class="head"><span class="pill ok">Paid · booked</span></div>
+        <div class="amt" style="font-size:26px">100<small>USDT</small></div>
+        <div class="row"><span class="l" style="width:70px">Exchange</span><span class="v">marked paid</span></div>
+        <div class="row"><span class="l" style="width:70px">Books</span><span class="v">bank −28,500</span></div>
+        <div class="row"><span class="l" style="width:70px">Seller</span><span class="v">slip sent in chat</span></div>
+      </div>
+      <h3>Paid and booked</h3>
+      <p>Ledger entry, audit record and seller reminders happen on their own.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="security"><div class="wrap split">
+  <div>
+    <span class="eyebrow rv"><i></i>Security</span>
+    <h2 class="rv" style="margin-top:14px">Built so a mistake <em class="s">can't</em> move your money</h2>
+    <ul class="list rv">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Exchange keys are encrypted and start read-only. Trading rights are switched on per account, only by you.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Withdrawal permission is never used or asked for.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Nothing is marked paid on a mismatch. Crypto is never released on a buyer's screenshot or chat message.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Books and audit log can't be edited. Corrections are new, labelled entries.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Closing counts are blind: staff type what the bank shows, never what the books say.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Lost phone or someone left? Remove them in one step. Their alerts stop too.</li>
+    </ul>
+  </div>
+  <div class="panel rv" aria-label="Example of a daily close, made-up figures">
+    <div class="ttl" style="margin-bottom:10px"><b style="font-size:15px">Daily close</b><span class="pill ok">Sealed</span></div>
+    <div class="row"><span class="l">Bank</span><span class="v" style="flex:1">Desk bank · PKR 1</span><span class="v">1,248,300 PKR</span></div>
+    <div class="row"><span class="l">Exchange</span><span class="v" style="flex:1">Bybit · main</span><span class="v">18,420.55 USDT</span></div>
+    <div class="row"><span class="l">Escrow</span><span class="v" style="flex:1">Paid, waiting release</span><span class="v">57,000 PKR</span></div>
+    <div class="row"><span class="l">Check</span><span class="v" style="flex:1">Real balance vs books</span><span class="v ok">no difference</span></div>
+    <div class="row"><span class="l">Alerts</span><span class="v" style="flex:1">Unexplained transfers</span><span class="v">0</span></div>
+    <p class="mini" style="margin-top:12px;overflow-wrap:anywhere">Seal 9f4c2e81a7d03b56… proves this day's books were not changed later. Example figures.</p>
+  </div>
+</div></section>
+
+<section id="pricing" style="background:var(--paper2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap center">
+  <span class="eyebrow rv"><i></i>Pricing</span>
+  <h2 class="rv" style="margin-top:14px">Simple plans. <em class="s">No</em> cut of your trades.</h2>
+  <p class="lead rv">Priced by exchange accounts and staff, not by the size of your volume.</p>
+  <div class="toggle" role="group" aria-label="Billing period"><button id="bm" aria-pressed="true">Monthly</button><button id="by" aria-pressed="false">Yearly · 2 months free</button></div>
+  <div class="plans" id="plans"></div>
+  <div class="est" aria-label="Which plan fits">
+    <label for="eA">Exchange accounts<input id="eA" type="number" min="1" value="3" inputmode="numeric"></label>
+    <label for="eS">Staff on the desk<input id="eS" type="number" min="1" value="9" inputmode="numeric"></label>
+    <label for="eO">Orders per day<input id="eO" type="number" min="0" value="60" inputmode="numeric"></label>
+    <output id="eR" aria-live="polite"></output>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Included</th><th class="c">Starter</th><th class="c">Growth</th><th class="c">Pro</th><th class="c">Enterprise</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table></div>
+  <p class="note">Suggested launch prices in US dollars. Extra orders above a plan's monthly allowance: $10 per 500. Setup is a one-time fee.</p>
+</div></section>
+
+<section id="faq"><div class="wrap faq">
+  <div><span class="eyebrow rv"><i></i>FAQ</span><h2 class="rv" style="margin-top:14px">Questions merchants <em class="s">ask</em></h2></div>
+  <div id="faqs"></div>
+</div></section>
+
+<section class="dark contact" id="contact"><div class="wrap split">
+  <div>
+    <span class="eyebrow rv"><i></i>Get started</span>
+    <h2 class="rv" style="margin-top:14px">See it on <em class="s">your</em> own orders</h2>
+    <p class="lead rv">We set up a test desk with your banks and staff, then run made-up orders through it with your team. Nothing touches your real accounts until you decide.</p>
+    <ul class="list rv">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l4 4 8-8"/></svg>30-minute call to map your accounts, banks and shifts</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l4 4 8-8"/></svg>Test desk ready within a week</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l4 4 8-8"/></svg>Go live one exchange account at a time</li>
+    </ul>
+  </div>
+  <form id="demo" novalidate class="rv">
+    <label for="fN">Your name<input id="fN" name="n" autocomplete="name" required></label>
+    <label for="fC">Business or merchant name<input id="fC" name="c" autocomplete="organization"></label>
+    <label for="fW">WhatsApp or email<input id="fW" name="w" required></label>
+    <label for="fP">Plan you're considering<select id="fP" name="p"><option>Not sure yet</option><option>Starter</option><option>Growth</option><option>Pro</option><option>Enterprise</option></select></label>
+    <button class="btn glow" type="submit">Request a demo on WhatsApp</button>
+    <a class="btn" href="https://wa.me/97451866114" target="_blank" rel="noopener" style="background:transparent;color:var(--text);border-color:var(--nline2)">Or message us: +974 5186 6114</a>
+    <p class="msg" id="fM" role="status"></p>
+  </form>
+</div></section>
+
+<footer><div class="wrap">
+  <a class="logo" href="#top"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#03231f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h13l-3.5-3.5M19 15H6l3.5 3.5"/></svg></i>P2P Desk</a>
+  <span>© 2026 P2P Desk. Software for P2P merchants. We never hold customer funds or crypto.</span>
+  <span>Merchants are responsible for the licences their country requires.</span>
+</div></footer>
+
+<script>
+{
+const WA = "97451866114";          // demo requests go to this WhatsApp number (owner, 2026-12-13)
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+// nav border on scroll
+const nav = $("#nav");
+addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), {passive: true});
+
+// product tour: sidebar switches the screen; it also cycles on its own until someone taps
+let auto = true;
+const show = v => {
+  $$(".side button").forEach(b => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+  $$(".view").forEach(x => x.classList.toggle("on", x.dataset.view === v));
+};
+$$(".side button").forEach(b => b.addEventListener("click", () => { auto = false; show(b.dataset.v); }));
+const order = $$(".side button").map(b => b.dataset.v);
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let i = 0;
+  setInterval(() => { if (!auto || document.hidden) return; i = (i + 1) % order.length; show(order[i]); }, 4200);
+}
+
+// reveal on scroll
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .12});
+$$(".rv").forEach(el => io.observe(el));
+
+const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const FEATS = [
+  ["Smart order routing", "New orders go to staff who are online, on the right shift, with daily bank limits left. Least busy first.", '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h4a3 3 0 0 1 3 3v6"/>'],
+  ["Receipt reading", "Photos and PDFs are checked for exact amount, recipient name, account and final status. Reused slips are caught.", '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'],
+  ["Sell side, safely", "Staff confirm the money really arrived in the bank app, from the right name, before any release. Screenshots never count.", '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'],
+  ["Live across exchanges", "Every open order and ad on Binance, Bybit, OKX and Bitget in one list. Late payments and appeals turn red.", '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h6"/>'],
+  ["Offline cash deals", "Log deals with offline clients. The desk matches them to the real on-chain or exchange transfer by itself.", '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'],
+  ["Shift reports and counts", "A report at every shift start, and blind closing counts by your staff. Any difference alerts the supervisor.", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  ["Books that close themselves", "Deposits and withdrawals are read and booked. Each day closes with a tamper-proof seal.", '<path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16"/>'],
+  ["Profit and partner shares", "Monthly profit after fees and expenses, split by partner share, with what each partner has taken.", '<path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/>'],
+  ["Phone alerts, no fees", "Push alerts to the desk app on Android and iPhone. No WhatsApp business fees, no VPN.", '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>']
+];
+$("#featgrid").innerHTML = FEATS.map(([t, d, p]) => `<div class="feat">${ico(p)}<h3>${t}</h3><p>${d}</p></div>`).join("");
+
+const PLANS = [
+  {id: "Starter", m: 149, who: "One exchange account and a small team.", acc: 1, staff: 5, orders: 1500, setup: "$250 one-time setup",
+   items: ["1 exchange account", "Up to 5 staff", "1,500 orders a month", "Receipt reading and checks", "Phone alerts"]},
+  {id: "Growth", m: 399, who: "Several accounts, day and night shifts.", acc: 5, staff: 20, orders: 6000, setup: "$500 one-time setup",
+   items: ["Up to 5 exchange accounts", "Up to 20 staff", "6,000 orders a month", "Sell-side bank checks", "Books, counts and daily close"]},
+  {id: "Pro", m: 899, who: "Large desks with partners and many banks.", acc: 15, staff: 60, orders: 20000, setup: "$1,000 one-time setup",
+   items: ["Up to 15 exchange accounts", "Up to 60 staff", "20,000 orders a month", "Partner views and profit shares", "Priority WhatsApp support"]},
+  {id: "Enterprise", m: 2000, from: true, who: "Your own server, region and custom banks.", acc: Infinity, staff: Infinity, orders: Infinity, setup: "Setup quoted",
+   items: ["Unlimited accounts and staff", "Dedicated server in your region", "Custom banks and exchanges", "Response-time guarantee", "Onboarding for your team"]}
+];
+const ROWS = [
+  ["Exchange accounts", "1", "5", "15", "Unlimited"],
+  ["Staff", "5", "20", "60", "Unlimited"],
+  ["Orders a month", "1,500", "6,000", "20,000", "Unlimited"],
+  ["Order routing by shift and limits", "✓", "✓", "✓", "✓"],
+  ["Receipt reading and exact checks", "✓", "✓", "✓", "✓"],
+  ["Phone alerts", "✓", "✓", "✓", "✓"],
+  ["Sell-side bank checks", "–", "✓", "✓", "✓"],
+  ["Books, shift counts, daily close", "–", "✓", "✓", "✓"],
+  ["Offline cash deals", "–", "✓", "✓", "✓"],
+  ["Partner view, profit shares", "–", "–", "✓", "✓"],
+  ["Dedicated server", "–", "–", "–", "✓"],
+  ["Support", "Email", "Email, 1 day", "WhatsApp, same day", "Guaranteed time"]
+];
+$("#cmp").innerHTML = ROWS.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(c => `<td class="c">${c}</td>`).join("")}</tr>`).join("");
+
+let yearly = false, best = "Growth";
+const money = n => "$" + n.toLocaleString("en-US");
+function renderPlans() {
+  $("#plans").innerHTML = PLANS.map(p => {
+    const price = yearly ? Math.round(p.m * 10 / 12) : p.m, pick = p.id === best;
+    return `<div class="plan ${pick ? "pick" : ""}">
+      ${pick ? `<span class="badge">Fits your desk</span>` : ""}
+      <h3>${p.id}</h3>
+      <div class="price">${p.from ? `<small style="margin:0 4px 0 0">from</small>` : ""}${money(price)}<small>/ mo</small></div>
+      <p class="who">${p.who}${yearly ? ` Billed ${money(p.m * 10)} a year.` : ""}</p>
+      <a class="btn ${pick ? "dark" : ""}" href="#contact" data-plan="${p.id}">Choose ${p.id}</a>
+      <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
+      <p class="setup">${p.setup}</p></div>`;
+  }).join("");
+  $$("[data-plan]").forEach(a => a.addEventListener("click", () => { $("#fP").value = a.dataset.plan; }));
+}
+function estimate() {
+  const n = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+  const acc = Math.max(1, n("eA")), staff = Math.max(1, n("eS")), monthly = Math.round(n("eO") * 30);
+  const plan = PLANS.find(p => acc <= p.acc && staff <= p.staff && monthly <= p.orders) || PLANS[3];
+  best = plan.id;
+  const price = yearly ? Math.round(plan.m * 10 / 12) : plan.m;
+  $("#eR").innerHTML = `<b>${plan.id} · ${plan.from ? "from " : ""}${money(price)} a month</b>about ${monthly.toLocaleString("en-US")} orders a month, ${acc} account${acc > 1 ? "s" : ""}, ${staff} staff`;
+  renderPlans();
+}
+["eA", "eS", "eO"].forEach(id => document.getElementById(id).addEventListener("input", estimate));
+const setBill = y => { yearly = y; $("#bm").setAttribute("aria-pressed", String(!y)); $("#by").setAttribute("aria-pressed", String(y)); estimate(); };
+$("#bm").addEventListener("click", () => setBill(false));
+$("#by").addEventListener("click", () => setBill(true));
+estimate();
+
+const FAQ = [
+  ["Do you hold our money or crypto?", "No. The desk is software. Your crypto stays in your exchange accounts and your money stays in your banks. The desk reads your accounts and, only if you allow it, marks orders paid on your behalf."],
+  ["Can the desk withdraw from our exchange accounts?", "No. Keys are added read-only, and withdrawal permission is never used. Trading rights are switched on per account by you, and you can switch them off at any time."],
+  ["Which exchanges and banks work?", "Binance, Bybit, OKX and Bitget accounts are read today. Receipts from any bank can be checked; bank SMS confirmation is set up for each bank from a sample message."],
+  ["What happens when a slip doesn't match?", "It is never marked paid. The order goes to a supervisor with the slip and the exact reason, such as a different amount or name, and an alert on their phone."],
+  ["Do staff need special phones?", "No. The desk is a web app that installs on any Android phone or iPhone, straight from the browser."],
+  ["Can we try it first?", "Yes. Every desk starts in test mode with made-up orders, so your team can practise the full flow before any real order is handled."]
+];
+$("#faqs").innerHTML = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
+
+$("#demo").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, m = $("#fM");
+  if (!f.n.value.trim() || !f.w.value.trim()) { m.textContent = "Please add your name and a WhatsApp number or email."; return; }
+  const text = `Hello, I'd like a P2P Desk demo.\nName: ${f.n.value.trim()}` + (f.c.value.trim() ? `\nBusiness: ${f.c.value.trim()}` : "")
+    + `\nContact: ${f.w.value.trim()}\nPlan: ${f.p.value}`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  m.textContent = "WhatsApp is opening with your message. Just press Send.";
+});
+}
+</script>
+</body>
+</html>
